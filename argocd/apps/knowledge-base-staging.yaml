@@ -46,6 +46,10 @@ spec:
           oauth2-proxy:
             extraArgs:
               oidc-issuer-url: https://auth.mcp-staging.jakobjkolb.xyz
+              # The chart's default is the prod issuer. Open WebUI's tokens carry the issuer
+              # of the environment they came from, so staging must name its own, or they are
+              # rejected there. Keep in step with oidc-issuer-url above.
+              extra-jwt-issuers: https://auth.mcp-staging.jakobjkolb.xyz=open-webui
   destination:
     server: https://kubernetes.default.svc
     namespace: mcp-staging
