@@ -25,11 +25,13 @@ nginx ingress (MicroK8s)
   └─ *.<baseDomain>  ───►  oauth2-proxy (Bearer JWT validation)
                               │  202 OK
                               ▼
-                           MCP server pod (mcp-obsidian / mcp-calendar / mcp-whatsapp / mcp-print)
-
-  hub.<baseDomain> takes the same path to one more pod, mcp-hub, which fronts the four servers
-  above: it lists their tools together (prefixed obsidian_, calendar_, whatsapp_, print_) and
-  routes each call to the right server, so a client needs one connector instead of four.
+                           mcp-hub pod  (hub.<baseDomain>)
+                              │  lists the tools of the servers below, prefixed
+                              │  obsidian_ / calendar_ / whatsapp_ / print_,
+                              │  and routes each call to the right one
+                              ▼
+                           mcp-obsidian / mcp-calendar / mcp-whatsapp / mcp-print
+                           (no public endpoint; only the hub can reach them)
 ```
 
 ## Prerequisites
@@ -207,13 +209,11 @@ Secrets are created in both the `mcp-prod` namespace (app name `knowledge-base-p
 
 | Name | URL |
 |------|-----|
-| Obsidian | `https://obsidian.<baseDomain>/mcp/` |
-| Calendar | `https://calendar.<baseDomain>/mcp/` |
-| Hub (all of the above in one connector) | `https://hub.<baseDomain>/mcp/` |
+| Hub (calendar, Obsidian, WhatsApp and print in one connector) | `https://hub.<baseDomain>/mcp/` |
 
-The hub is on staging as soon as knowledge-base `main` has it; on production once the production
-app runs `main` (knowledge-base#51). Until you have moved your clients over, the individual
-connectors keep working next to it. Details and a staging try-out are in the
+There is one connector; the servers have no public endpoint of their own. Tool names carry the
+server as a prefix (`calendar_…`, `obsidian_…`, `whatsapp_…`, `print_…`). Details and a
+try-out are in the
 [knowledge-base README](https://github.com/jakobkolb/knowledge-base#mcp-hub-one-endpoint-for-all-servers).
 
 *Note: won't work without the trailing slash*
